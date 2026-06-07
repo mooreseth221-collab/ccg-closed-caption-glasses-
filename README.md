@@ -1,2 +1,19 @@
 # ccg-closed-caption-glasses-
 an attempt to make closed captioning glasses for the deaf.
+The mission?
+ to fit stt(speech to text) and other useful info about sound(pitch two volumes maybe even a metronome) into a microcontroller(baring that maybe a raspberry pi). Give it away to Google, meta, and captify so they can mass  produce saving people money. THE AVERAGE DEAF PERSON IS ON DISABILITY (i assume a multi billion$ company can get an older chip with relatively big transistors thats defunct reproduced adjusting for inflation because size==failure rate)
+The architecture?
+Unknown. Between a teensy and an raspberry pi 3 b for testing although for our goal I've been using this in my head. https://youtu.be/pkB1Nahi-X0?si=CqkelRC_jCG9Z202 with either a teensy center of glasses and a battery box in the pocket which could be belt clipped with a raspberry pi. 
+Why between pi and teensy?
+I believe without the operating system the teensy will operate faster and is slightly cheaper the downside? The raspberry pi can use allosaurus(phoneme detection) or April.SDK right out of the box and finish our project.
+The goal?
+Give deaf people more info about sound. Help them to communicate without a translator with those who can't sign. For under 150$ original goal was 40$ but without an expert on neural networks im stuck on the teensy version.
+The problem?
+Someone at my house as prank or someone over the internet is remote desktoping, or im having mental issues my goal was always to finish a prototype and make this open source so im taking a break and releasing what I have before it gets destroyed again.
+Where do you go if you want to help/complete the project?
+The code still has some errors mostly from me learning the language on the fly. But it has a to do list. The save function also needs added i was just going to scroll backwards until you hit forward and highlight in between and hit back again to save. After that if you would like to try the teensy detection route you will need to develop a phoneme detector.(if doing allosaurus start here) i would suggest translating that to the chart I made and use it to get basic spelling. For double vowel sounds lookup mose common spelling(E on my chart is ee) then get 22000 most common words or you need the 200 some root word(prefix) but the list has to be after asssimilation(ad+pear=appear so ap needs to be on the list) for language detection, take the smallest(x-1) suffix for matches in multiple languages(x=language count) and use that for spelling correction. After that its just a little bit of buffer management show the simplified phonemes on one line and show the spelling on the other. I BELIEVE THIS AND SOME SPEECH THERAPY FOR DOUBLE LETTERS WILL ALLOW DEAF PEOPLE TO SPEAK IF THEY HAVE THE SIMPLIFIED PHONEME CHARTS!!!!
+Some tips
+For things like dictionaries save a secondary list that tells you where Aa starts then Ab you can use this to start where the first two letters are and loop back(in double letters) to firstletterA to find results much quicker
+This appears to be the holy grail of English speech to text if anyone is brave enough to build and train a cocurrent or long term short term network for the micro controller. The beige hue on the waters of the loch impressed all, including the French queen, before she heard that symphony again, just as young Arthur wanted.” (a phonetic, not merely phonemic, pangram. It contains both nasals [m] and [ɱ] (as in ‘symphony’), the fricatives [x] (as in ‘loch’) and [ç] (as in ‘hue’), and the ‘dark L’ [ɫ] (as in ‘all’) – in other words, it contains different allophones.)
+You can probably use the audio in jack built into thr raspberry pi without the audio shield with some splicing check if it is in or out 
+The magnifying glass can be replaced with a magnifying wallet card for cheaper. The mirror can be mirror tinted vinyl. The screen can be monochrome all to save money
