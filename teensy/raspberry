@@ -1,0 +1,1426 @@
+void draw_ui(){
+// Two separate canvas objects
+  GFXcanvas1 volgainbpm(128,20);
+  GFXcanvas1 bufferpercentage(128,20);//
+  GFXcanvas1 resultCanvas(128,20);
+  Serial.begin(9600);
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    for(;;); // Halt if screen fails to initialize
+    // Draw content onto Canvas 1
+    volgainbpm.fillScreen(0);      // Background black
+    volgainbpm.fillRect(10, 10, 40, 40, 1); // White rectangle
+    volgainbpm.circle(64,6,4,1); //bpm outer edge
+    volgainbpm.fillCircle(64,6,innerradius,1);//bpm inner circle
+    if (auto_gain_timer!=-4)//if timer active
+    volgainbpm.Draw_text(0,4,"G",1);//auto is off 
+    else//
+    volgainbpm.Draw_text(0,0,"GA",1);//indicate in auto mode
+    //draw volumes here here if you wanna undo all my led stuff :(
+    //x starts at 9 and goes to .5*(xmax-18)+9
+    volgainbpm.rectangle(9,0,54,5,1);//draw gain outer bar
+    volgainbpm.fillRectangle(1,1,5*gainc,4,1);//draw gain inner bar
+    volgainbpm.line(58,2,hmax-9,2);//line for pitch number line
+    volgainbpm.rectangle(hmax-8,4,hmax,12,1);
+    volgainbpm.fillrectangle(hmax-4,0,hamx-4,2);
+    if (battery<10)//!!!need a way to measure batteryvoltage. 
+    //I suggest stepdown then using a analog pin, using the chart for lithium ions online. divide answer with divider to get to 3.3v
+    volgainbpm.line(hmax-2,3,hamx-1,7,floor(current_milliseconds/10)%2);
+    if (battery>10)
+    volgainbpm.line(hmax-2,9,hamx-1,7,1);
+      if (battery>50)
+    volgainbpm.line(hmax-2,7,hamx-1,7,1);
+      if (battery>75)
+    volgainbpm.line(hmax-2,5,hamx-1,7,1);
+      if (battery>90)
+    volgainbpm.line(hmax-2,3,hamx-1,7,1);
+    // Draw content onto Canvas 2
+    bufferpercentage.fillScreen(0);//!!!find name of rewound feature buffer read and return 
+    if (rewound)
+    bufferp=floor(buffer_return/(1024 * 1024 * 2)*100);
+    else
+    bufferp=floor(buffer_read/(1024 * 1024 * 2)*100);
+    bufferpercentage.drawtext(60, 16, bufferp+"%", 1); // White circle overlapping the rectangle
+    // Merge using XOR
+    xorCanvases(volgainbpm,bufferpercentage, resultCanvas);
+    // Send result to the physical display
+    display.drawBitmap(0, 0, resultCanvas.getBuffer(), 128, 20, 1);
+    music_scale_set();
+    draw_music_graph();
+    display.display();
+  }
+}
+
+// Function to XOR two canvases
+void xorCanvases(GFXcanvas1& cvs1, GFXcanvas1& cvs2, GFXcanvas1& result) {
+  uint8_t* buf1 = cvs1.getBuffer();
+  uint8_t* buf2 = cvs2.getBuffer();
+  uint8_t* bufResult = result.getBuffer();
+
+  // The buffer size (in bytes) is: (width * height) / 8
+  int bufferSize = (CANVAS_WIDTH * CANVAS_HEIGHT) / 8;
+
+  // Apply bitwise XOR to every byte in the buffers
+  for (int i = 0; i < bufferSize; i++) {
+    bufResult[i] = buf1[i] ^ buf2[i];
+  }
+}
+
+void outline_save_select(int start,int end, bool selecting second){
+{
+  int xoff=floor(*.5 speed_read_wdith);
+  int yoff=floor(.5*setting_text_line_size)
+  xedge=xnew+xoff;
+}
+if (y!=ynew)
+  int xedge=0;//maybe 1?
+draw_line(xs-xoff,y-yoff,xedge,y-yoff) 
+draw_line(xs-xoff,liney-yoff,,liney+yoff)
+draw_line (xs-xoff,liney-yoff,xedge,liney-yoff);
+xedge=xnew+xoff;
+  if (y=ynew)
+xedge=xmax-1;
+draw_line(xs-xoff,liney+yoff);
+//down stroke
+draw_line(xedge,liney-yoff,xedge,lineynew-yoff);
+//bottom stroke
+xedge=xs-xoff;
+if (y!=ynew)
+  xedge=0;//maybe 1?
+draw_line(xedge,lineynew-xoff,xnew-off,lineynew+-floor(.5*setting_text_line_size));
+//up stroke
+draw_line(xnew+-floor(*.5 speed_read_wdith),lineynew-floor(.5*setting_text_line_size),xnew+-floor(*.5 speed_read_wdith),lineynew+floor(.5*setting_text_line_size));
+xedge=xmax-1;
+if (ys=ynew)
+  xedge=xnew+floor(*.5 speed_read_wdith);
+draw_line(xnew+-floor(*.5 speed_read_wdith),lineynew_floor(.5*setting_text_line_size),xnew+-floor(*.5 speed_read_wdith)-setting_text_size);
+if (xs!=xnew)
+draw_line(lineynew_floor(.5*setting_text_line_size),xnew+-floor(*.5 speed_read_wdith)-setting_text_size),xmax-1,lineynew_floor(.5*setting_text_line_size));
+//up right
+draw_line(xmax(-1?),liney-floor(.5*setting_text_line_size),xedge,lineynew_floor(.5*setting_text_line_size));
+int last_milliseconds=0;
+}
+void save_select()
+{
+ if (save_select==0){
+  buffer_offset==buffer_return-(speed_read_width*text_line_count);
+  save_select++
+ } 
+ if (save_select==1) 
+  
+    if (button2)
+    buffer_offset-=speed_read_width*text_line_count;
+    if (button1){
+      save_select++;
+      selecting_second==true;
+      ys=floor(start/speed_read_width)*setting_text_height+10;
+      xs=setting%floor(xmax/speed_read_width)*speed_read_width;
+      selectingsecond=true;
+    }
+      if (selecting_second){
+        ynew=floor(setting/speed_read_width)*setting_text_height+10;
+        xnew=setting%floor(xmax/speed_read_width)*speed_read_width;
+        if (button1 && current_miliseconds%forward_timer<current_miliseconds%forward_timer_last)
+          selection++;
+        if (button2){//actual save
+          if (ys==yn)
+            xe=xs 
+          else
+            xe=setting_line_width//this is super fast but will save the entire last line
+        for(i=xs; i<xe; i++)
+          for(j=xs; j<xe; j++)
+            txt+=mem_copy(bigger_buffer,buffer_offset+selection-offset,1)//maybe some wonkiness because we shifted setting instead of buffer offset
+          save_number=0
+          do {
+            //if (save+text(savenumber))//if the save ini exsits will need tweaked
+            save_number++;
+          }
+          until (!save+text(save_number=-1))//and here
+          inpush(save+text(i),txt);
+    }
+  }
+}
+
+void music_scale_Set(){
+  dbl scale_goal=0;
+  if (music_notes>1)
+    scale_goal=music_notes[sizeof(music_notes)]-music_notes[0]*1.05; //buffer we pull ffthalf to
+  else
+    scale_goal=300;//roughly 1/4 range?
+  if (pitchscale!=scale_goal)
+  int dif=scale-scale_goal;
+    if abs(dif<50)//i have no clue how big to make this without testing
+      scale=scale_goal;
+    else
+    pitchscale=pitchscale+50*sign(dif);//adjust both 50s as needed
+}
+
+void speed_read_width_set(){//!!!use in startup and in text change
+speed_read_width=0;
+for (i=0; i<255 i++);//is 255 right? idk now its saying asci 2 is 0-127? is asci2 8 bit signed?
+  if (text.pixelwidth(char)i+1>speed_read_width)
+    speed_read_width=text.pixelwidth(char)+1;
+}
+
+
+//im pretty sure at some point eulers number is suppsed to be in here
+void autocorrelationf(buffer samples,int sample_size,dbl offset,dbl start,dbl threshold){
+  dbl min=DBL_MAX;
+  int point_total=0;
+  int running_total;
+  for (h=start; h<start+sample_size; h+=offset)//start a little past 0 or pitch detect will be 0
+  {
+    point_total=0;
+    for (i=offest; i<offset+sample_size; i+=offset)
+      for(j=offset; j<steps+samplesize j++)
+        point_total+=memcopy(samples,i)*memcopy(samples,j);
+  running_total+=point_total;
+  }
+  if (total<min && offset>threshold)
+  min=current_total;
+  else
+  return(sample_size/(min+start)/running+total);
+}
+void fft_half(buffer samples,int sample_size,dbl offset,dbl start,dbl threshold){
+  buffer results();//!!!this should only draw right side of each hill.
+  dbl min=DBL_MAX;//lets pray this works
+  int sample=0;
+  int sample_last=2048;//I believe this is above max mic input
+  int sample_last_last=2048;
+  for (h=start; h<start+sample_size; h+=offset)//start a little past 0 or pitch detect will be 0
+  {
+    point_total=0;
+    if (buffer!=0)
+    for (i=offest; i<offset+sample_size; i+=2)
+        sample=memcopy(samples,i)*memcopy(samples,i+1);//normally this is saved as 0+i and x/2+i in graphing
+  }//we are skipping half the graph and only showing one side of each hill
+  if (sample_last_last<sample_last && sample_last>sample)
+    for (i=0; i<sizeof(results); i++){
+      harmonic=memcopy(result,i);
+      if (harmonic%current_total!=0);
+      buffer_add(reults,sample_last);
+    }
+  else
+  return(results);
+}
+
+void frequency_slide_find(int sample_rate){
+  int downlast=0;
+  int downlastlast=0;
+  int uplast=0;
+  int uplastlast=0;
+  int start=0;
+  int slide_dir=0;
+  int new_frequency=0;
+  for(int i=0; i<size(current_notes); i++){
+    slide_start=false
+    harmonic_f= buffer_read(current_notes,i);
+    for (int j=0 j<sizeof(current_notes) j++)
+        start=sample[j+(harmonic_f/sample_size)]
+    else
+       start=sample[floor(j+(harmonic_f/sample_size))]+sample[ceil(j+(harmonic_f/sample_size))*.5]
+    for (int i=0,flip=1;i<harmonic_f;i+=.001){
+      flip=-flip;
+      if (flip==-1)
+      i-=.001;
+      dbl percent=harmonic_frequency/i;
+      if (flip=1 && slide_dir!=-1) 
+      int up=sample[floor(j)]*percent+sample[ceil(j)]*(1-percent)//this isnt perfect i think it needs to be a curve
+      if (flip=-1 && slide_dir!=1)//!!! i dont think down interpolation is correct. will look after sleep.
+      int down=sample[floor(j)]*(1-percent)+sample[ceil(j)]*percent//this isnt perfect i think it needs to be a curve
+      if (i==0.001 && flip=-1 slide_start>up or slide_start<down){
+        if(slide_start>up)
+          slide_dir=-1;
+        if(slide_start<down)
+          slide_dir=1;
+        if (slide_start<up && slide_start>down){
+        int repeats
+          do{
+             if (flip=1 && slide_dir==1) 
+      up=sample[floor(j+repeats)]*percent+sample[ceil(j+repeats)]*(1-percent)//this isnt perfect i think it needs to be a curve
+      if (flip=-1 && slide_dir==-1)
+      down=sample[floor(j-repeats)]*(1-percent)+sample[ceil(j-repeats)]*percent
+            repeats++
+          }
+          until (slide_start>up or slide_start<down or j+repeats>=sample_size)
+        }        
+      }
+      if (i==.002){
+        if (slide_dir==1 uplast>uplastlast && uplast>slide_start)){
+          to=//insert xc from draw_note for harmonic_f
+          from=//insert xc from draw_not for uplast
+          draw_curve(from-to,(from-to)*.5+to,y,8);
+          new_frequency=harmonicsf-.002;
+        }
+        if  (slide_dir==-1 downlast>downlastlast && slidelast>slide_start){
+          to=//insert xc from draw_note for harmonic_f
+          from=//insert xc from draw_not for downlast
+          draw_curve(from-to,(from-to)*.5+to,y,8);
+          new_frequency=harmonicsf-.002;
+        }
+      }
+      if (i>.003){
+        if (slide_dir=1 uplast>up && uplast>uplastlast)){
+          to=//insert xc from draw_note for harmonic_f
+          from=//insert xc from draw_not for slidelast
+          draw_curve(from-to,(from-to)*.5+to,y,8);
+          new_frequency=harmonicsf-.002;
+        if (slide_dir=-1 downlast>down && downlast>slide_last_last)){
+          to=//insert xc from draw_note for harmonic_f
+          from=//insert xc from draw_not for slidelast
+          draw_curve(from-to,(from-to)*.5+to,y,8);
+          new_frequency=harmonicsf-.002;
+      }
+    }
+  }
+  int downlastlast=down;
+  int downlast=down;
+  int uplastlast=uplast;
+  int uplast=up;
+}//!!!last step for morning calculate which is first in current notes hormonic_f or new_frequency  > or < between
+
+void draw_curve(int line_length,int x,int y,int points)//in x y calc change j to i if up down
+{
+  For (i=0: i<line_length: i++);///here there be dragons(add third letter and repeat j pattern            multiply rates to make full circle)///
+  range=topline.y-bottomline.y;
+  middle.x=topline.x-range*.5;
+  middle.y=topline.y-range*.5;
+  ratex=1;
+  ratez=0;
+  //for(l=-1: l<1: l+=2;) un comment this for full circle
+  for(j=-1: j<1: j+=2;){
+    point_q=points*.25;
+    rate_change=1/points_q;
+    for(k=0: k<points_q: k++;)//number of points per quarter circle
+    {
+      ratex=-rate_change*j;//change .1 to 1/k (for full circle *l)
+      ratez=+rate_change*j;//here too (same here)
+      x=middle.x+ratex*(range-stretch_factor);
+      y=middle.y+ratey*(range-stretch_factor)*.3;//get rid of.3 to remake circle half
+    }
+  }
+}
+
+//i want fft method i can find libraries but no formula wtf!!! where is algorithm?
+//https://audiodev.blog/midi-note-chart/
+void draw_music_graph(volume_buffer,10,.0001,);{
+int xc=0;//where note/pip is drawn
+int noteb=0;//how many notes are at the bottom
+int notet=0;//how many notes are at the top
+if (setting_music_mode)
+current_notes=ffthalf();
+  else
+current_notes=autocorrelationf();
+middle_note=buffer_read(current_notes,round(sizeof(currentnotes)*.5));
+int pipdrawmax=(xmax-4)*.5
+int pitchscale=3;//complete geuss scale as needed
+add after the draw circle
+for(octave=1 octave<10 octave++)
+  for (int i=0; i<11; i++){
+  xc=frequency[i]/(octave-2)-frequencyread*pitchscale-(middle_note*.5);//changes if not drawn on a canvas. not sure right now
+    if (xc+6>0 && xc-6<pipdrawmax){
+      if (xc>0 && xc<xmax)
+        octave_number=(current_notes-10 bottom notes)/frequency_array[arraysize(frequency_array))-1]+2;//maybe -10 might need changed to -2?
+    draw_lines(xc+58,0,xc+58,4);
+    }
+  }
+  for (i=0 i<sizeof(current_notes)-1; i++)
+  xc=frequency[i]/(octave-2)-frequencyread*pitchscale-(middle_note*.5);//changes if not drawn on a canvas. not sure right now
+  if xc+6>0 && xc-6<pipdrawnmax){
+  draw_circle(xc,2,4);
+  draw_text(xc+54,4,frequencyname[i]+octave_number);
+  }
+  else{
+    if (xc+6<0)
+  {
+    draw_circle(54,2,4);
+    draw_text(54,12+4*drawb,frequencyname[i]+octave_number);
+    drawb++;
+  }
+  if (xc-6>pipdrawn_max){
+    draw_circle(xmax-4,2,4);
+    draw_text(xmax-10,12+4*drawt,frequencyname[i]+octave_number);
+  }
+  frequency_slide_draw();
+}
+
+void save_new()
+{
+    ini_puts("settings","system new","false");//INI LIBRARY AUTOMATICALLY MAKES NEW INI FILE IF REFRENCE DOSENT EXSIST
+    ini_puts("settings","system new descriptipn","tells the system to display welcome message or not"); 
+    ini_puts("settings","text size",setting_text_size);
+    ini_puts("settings","text size desription","size of text 8/10/12/14/16/18/20/24. Check your available font sizes on a computer");
+    ini_puts("settings","inverted volume",setting_flip);
+    ini_puts("settings","inverted volume description","if you turn torwards the smaller bar this is true");
+    ini_puts("settings","speed read",setting_speed_read);
+    ini_puts("settings","speed read desription","speed read the whole text shifts one character at a time");
+    ini_puts("settings","speed read helper",setting_helper_square);
+    ini_puts("settings","speed read helper description","you read to this square then when the letter shift lock your eyes on the square(easier to set in device) if you dont make it to the square every time remove a few");  
+    ini_puts("settings","fade speed",setting_fade_speed);
+    ini_puts("settings","fade speed descrition","how long before text fades. 1000=1second");
+    ini_puts("settings","drain timer",drain_timer_max); 
+    ini_puts("settings","drain timer decription","how often the system shifts the gain down if above 80% volume constant 1000=1second"); 
+    ini_puts("settings","gain timer",gain_timer_max);//how fast the gain timer adjusts, 1000=1 second 
+    ini_puts("settings","gain timer description","how often system shifts gain up if under 30% constant 1000=1second");//how fast the gain timer adjusts, 1000=1 second     
+    ini_puts("settings","auto gain reset timer",gain_reset_timer);//replace the 5 minute timer with this
+    ini_puts("settings","auto gain reset timer description","how long system disables automatic gain adjusment when done manually 1000=1 sec");//replace the 5 minute timer with this
+    ini_puts("settings","wipe up",wipe_up);
+    ini_puts("settings","wipe up description","how long the system takes to shift one line to the next in regular mode 1000=1 sec"); //we are going to make wipe up delta time.
+}
+void save(){
+    ini_puts("settings","system new","false");//INI LIBRARY AUTOMATICALLY MAKES NEW INI FILE IF REFRENCE DOSENT EXSIST
+    ini_puts("settings","text size",setting_text_size);
+    ini_puts("settings","inverted volume",setting_flip);
+    ini_puts("settings","speed read",setting_speed_read);
+    ini_puts("settings","speed read helper",setting_helper_square);
+    ini_puts("settings","fade speed",setting_fade_speed);
+    ini_puts("settings","drain timer",drain_timer_max);  
+    ini_puts("settings","gain timer",gain_timer_max);//how fast the gain timer adjusts, 1000=1 second 
+    ini_puts("settings","auto gain reset timer",gain_reset_timer);//replace the 5 minute timer with this
+    ini_puts("settings","wipe up",wipe_up);
+}
+//G:
+string cap_undo(string arg)//loops through and undoes capitols of true false in ini for user conveinence
+{
+if (arg[0]="T")
+arg[0]="t";
+if (arg[1]="R")
+arg[1]="r";
+if (arg[2]="U")
+arg[2]="u";
+if (arg[3]="E")
+arg[3]="e";
+if (arg[0]="F")
+arg[0]="f";
+if (arg[1]="A")
+arg[1]="a";
+if (arg[2]="L")
+arg[2]="l";
+if (arg[3]="S")
+arg[3]="s";
+if (arg[4]="E")
+arg[4]="e";
+return(arg);
+}
+
+void system_load(){
+string tf="";
+tf =ini_gets("settings", "system new",true,5, "filename.ini")
+tf=cap_undo(tf);
+if (tf="true")
+  welcome_messages=0;
+tf =ini_gets("settings","speed read",false,5, "filename.ini")
+tf=cap_undo(tf);
+if (tf="true")
+  settings_speed_read=true;
+tf =ini_gets("settings","inverted volume",false,5, "filename.ini")
+tf=cap_undo(tf);
+if (tf="true")
+  settings_flip=true;
+long val = 0;
+val = ini_getl("settings","text size",8,settings);
+setting_text_size=int(val);
+val = ini_getl("settings","speed read helper",0,settings);
+setting_helper_square=int(val);
+val = ini_getl("settings","fade speed",0,settings);
+setting_fade_speed=int(val);
+val = ini_getl("settings","drain timer",0,settings);
+drain_timer_max=int(val);
+val = ini_getl("settings","gain timer",0,settings);
+gain_timer_max=int(val);
+val = ini_getl("settings","auto gain reset timer",0,settings);
+gain_reset_timer=int(val);
+val = ini_getl("settings","wipe_up",0,settings);
+wipe_up=int(val);
+}
+
+//buffer add/read need replaced with the real commands
+//this should calculate feed forward/recurrent/autocompressor/actvation per nueron nueral nets
+buffer N_net_calc(buffer_inputs,int layer_counts,buffer layer_width,int activation_function,buffer exceptions){
+  int current_line=-1;//exception buffer should be neuron_number,type(loopback),repeats(0 for activation change)
+  int counter=0;//what bits of the neural net we are calculating
+  buffer layera;//we need two row of neurons to connect with weights as lines 
+  buffer layereb;
+  int exception_read=0;//this is exceptions to make different neural network types
+  //this project will work best with feed forward convolutional or long term short term memory types 
+  int nextexcetption=buffer_read(exceptions,exception_read);//read next exception
+  int exception_type=buffer_read(exceptions,exception_read+1);//0 is loop back to layer 1 rest change activation function
+  if (exception_type>1)//to understand why this is important https://www.youtube.com/watch?v=YCzL96nL7j0
+  int exception_repeats=buffer_read(exceptions,exception_read+2);
+  bool loopback=false;//loop back chooses input or last layer for when your on 1
+  int *last_ptr = layera; // ptr points to array1
+  for (i=0,counter=0; i<layer_counts; i++){
+  if (current_layer>-1 or loopback==true)
+  {
+    int layer_count_last=buffer_read(layer_width,current);
+    current_layer++;
+    last_ptr=layera;
+  }
+  else
+  {
+    line_count_last=sizeof(inputs)
+    last_ptr=inputs;
+  }
+    int line_count_current=buffer_read(line_width,current)//buffer read should probably be memcopy()
+    for(j=0; j<line_count_current; j++){  
+      for(k=0; k<line_count_last; k++){
+        weight_to_add=buffer_Read(lastptr)*weigth[counter]
+      current_calc+=weight_to add;
+    }
+      e=2.71828f;//eulers number (used in exponential growth/decay)
+      if (activation_funtion==0 or (next_exception==counter && exception_type==1))
+        current_calc=clamp(((current_calc/line_count_last)+bias[counter]/2),1,0);//rectified linear unit 
+      if (activation_function==1 or  (next_exception==counter && exception_type==2))
+        current_calc=1/(1+pow(e,current_calc/line_count_last))+bias[counter]/2;//sigmoid 1/(1+eulersnumber^x)
+      if (activation_function==3 or  (next_exception==counter && exception_type==3))
+        current_calc=round(current_calc/(line_count_last))+bias[counter]/2);//binary step
+      if (activation_function==4 or  (next_exception==counter && exception_type==4)){
+        int etox=pow(e,current_calc/line_count_last);
+        int etonx=pow(e,current_calc/-line_count_last);
+        current_calc=(etox-etonx)/(etox+etonx)+bias[counter]/2;//hyperbolic tanh
+      if activation_function==5 or(next_exception==counter && exception_type==5)
+      current_calc=1/(1+pow(e,current_calc/line_count_last))*2-1+bias[counter]/2;
+      }
+    buffer_add(lineb,curret_calc)
+    counter++;
+    if (i==-1)
+    i++;
+    linea=lineb;//this is the part im lost on maybe loop between which is last write to the other if dynamic shifting doswnet work?
+  }
+  if (next_exception==counter && exception_type=0){
+    i=0;
+    loopback=true;
+    if (exception_repeats>0)//repeat loopback
+      exception_repeats-=l;
+    else
+    if (exception_type>0)
+    next_exception+=2;
+    else
+    next_exception+=3;
+  }
+}
+ return(linea)//it would be lineb but they switch right before this.
+}
+void buffer_shift(int shift)//overengineered not sure if useful or not.
+{
+  if (shift!=0){
+  int start=1028*1028*2-1;
+  int end=0; 
+  if (shift>0)
+  {
+    end=start;
+    start=0;
+  }
+  int direction=sign(end-start);
+  for (int i = start; i!=end; i+=direction){//reodrer the bigger buffer
+    if (biggerBuffer[i] =='\0')  //IF AT THE END OF BUFFER
+      i = array.count(bigger_Buffer);   //TELL IT TO FINISH LOOP
+    else 
+      biggerBuffer[i] = biggerBuffer[i +shift];
+    }
+  }
+}
+
+void text_loop_speed_read();{
+  int offset_continue=0;
+    do{ 
+    offset_contiue+=push_text(preffered_lane,txt+offsetcontinue,)
+    if (offsetcontinue<max_text_width)//this is wrong again. needs to be speed_read_width
+    {
+      offsetcontinue=0;
+      repeats++;
+    }
+  }
+  until (offestcontinue+repeats*text.length>maxslots)
+}
+
+//you push welcome messages tips welcome message and long text(like helper square menu) with this it loops so menus only
+void text_large();{
+  if (nextpush<current_milliseconds){
+    offset_continue+=push_text(preffered_lane,txt+offsetcontinue,);
+    nextpush=current_milliseconds+setting_speed_fade+text_length*30+100;
+  }
+  else
+    int skipshiftstilldraw=push_text(preffered_lane,txt+offsetcontinue,);//function is int not void so it has to go somewhere
+}
+
+//this is like the text at the bottom of the news.
+void text_news_line();{//I want this to loop the text at the end without gaps but that means an array of offsets per line and slower engine :(
+  if (nextpush<current_milliseconds){
+    int total=0;
+    int current=push_text(preffered_lane,txt+offsetcontinue,);
+    offset_continue+=current
+    total+=current;
+    do{//if you add this back in just calculate the xoffset of half finished lines in push text and save to an array
+    if (offsetcontinue>=sizeof(txt)) //then in push text check in stringpixelwidth+xoffset<xmax and draw at 0+xoffset[line]
+      offsetcontinue=0;
+    current=push_text(preffered_lane,txt+offsetcontinue,);     
+    offset_continue+=current;
+    total+=current;
+    }
+    until (lineavailable[preffered_lane]=false)
+    offset_continue=abs(offset_continue-total)%sizeof(txt)+1;    
+    nextpush=current_milliseconds+setting_speed_fade+text_length+15+15/;
+  }
+  else
+    int skipshiftstilldraw=push_text(preffered_lane,txt+offsetcontinue,);//function is int not void so it has to go somewhere
+}
+
+void setting_find()  //this finds the settings your currently set to
+{
+  if (menu == 1)             //if looking at menu 1
+    setting = setting_flip;  //the setting is whthere its flipped or not
+  if (menu > 0 && menu < 4)  //if its one with an array list
+    for (int i = 0; i < key_size[menu]; i++) {
+      if (menu == 1)
+        if (setting_text_size == text_size_options[i])  //if we found it
+        {
+          setting = i;  //save and chicken out of the loop
+          i = 6;
+        }
+      if (menu == 2)//repeats for 2 and 3 using different lists
+        if (setting_fade_speed == fade_speed_options[i]) {
+          setting = i;
+          i = 5
+        }
+
+      if (menu == 3)
+        if (setting_text_size == text_size_options[i]) {
+          setting = i;
+          i = 7;
+          wipe_up = wipe_up_speeds[i] * text_size_options[i];
+        }
+    }
+    if (menu==4)
+    {
+      setting=setting_speed_read;//either true or false so we should be able to pull 1 or 0
+    }
+    if (menu==5)
+    {
+            setting=setting_helper_square;//just an int no displaying text or numbers.
+    }
+    if (menu==6)//bpm
+      setting=setting_bpm;
+    if (menu==6)//tips
+      setting=tips_display;//we can just read 
+    if (menu == 7)  //7 is practice mode
+      setting = 0;  //we start at first sound
+    if (menu == 8)  //8 is factory reset
+      setting = 0;  //so 1 indicates its been pressed
+    if (menu== 9)
+    {//save menu
+      setting=0;
+      selected=false;
+    }
+  setting_screen_wipe();
+}
+void BitToPinCalc(int channel, int k)  //turns an int into various channels for a 16 and 8 channel multiplexer
+{
+  int powerchecker = (1 >> (k - 1));//this becomes two to the power of k to write out to our output pins
+  if (channel > powerchecker)  //if bigger then the digit of binary
+  {
+    channel -= powerchecker;  //minus from channel so next its count is accurate as we go down
+    if (enableA == HIGH)
+      digitalWrite(binarypins[k], HIGH);  //set that pin to that bit on the multiplexer high
+    else
+      digitalWrite(binarypinsB[k], HIGH);
+  } else  //if not
+  {
+    if (enableA == HIGH)
+      digitalWrite(binarypins[k], LOW);  //set multiplexer pin to low
+    else
+      digitalWrite(binarypinsB[k], LOW);
+  }
+}
+void gainlevel(int level, int currentlast)  //controls 3 level digital gain to*thumbs up saved by the bell meme*
+{
+  if (level >= 9 && currentlast >= 9)
+    gainTimer++;
+  else
+    gainTimer = 0;
+  if (level <= 3 && currentlast <= 3)
+    drainTimer++;
+  else
+    drainTimer = 0;
+  if (gainTimer >= gainTimerMax) {
+    if (gainc < 9)
+      gainc++;
+  }
+  if (drainTimer >= drainTimerMax) {
+    if (gainc > 1)
+      gainc -= 1;
+  }
+  if (drainTimer >= drainTimerMax or gainTimer >= gainTimerMax) {
+    int gainlvl = floor(gainc / 3);  //hopefully split 3 channels into 9 smoothly *sweatdrops*
+    if (gainlvl <= 1) {
+      levelmodifier = 1 - (4 / (gainc / 3));
+      pinMode(gainpin, INPUT);
+    }
+    if (gainlvl > 1) {
+      pinMode(gainpin, OUTPUT);
+      if (gainlvl == 2) {
+        digitalWrite(gainpin, LOW);
+      } else {
+        digitalWrite(gainpin, HIGH);
+      }
+      levelmodifier = 1 - (9 / (9 - gainc % 3));
+    }
+    drainTimer = 0;
+    gainTimer = 0;
+  }
+}
+void newTxtSize() {
+  unused_line_spaces=0;
+  int txt_line_size = floor(xmax / setting_text_size * 2);//new text size setup
+  int text_line_count = floor((ymax - 10) / setting_text_size);
+  int row_max = floor(xmax / 4) + 5;
+  for (int i = 0; i < text_max_width; i++) {
+    if (i > text_line_count)
+      line_length[i] = 0;
+    else
+      line_length[i] = xmax;
+  }
+  for (int i = 0; i < text_line_count; i++){
+    int ishift=i*text_max_width;
+    for(int j=ishift; j<ishift+text_max_width; j++){
+      if (j-ishift>text_line_size){  
+        Txt_timer[j] = -4;
+        unused_line_spaces++;
+      }
+      if (j-ishift<=text_line_size && Txt_timer[j] == -4){ 
+        Txt_timer[j] = 0;
+        Unused_line_spaces-=1;//not sure if needed dont feel like figuring out if 2 for loops above is all or only unused
+      }
+    }
+  }
+}
+void setting_screen_wipe() {
+  for (int i = 0; i < text_line_count; i++){
+    int begin=text_line_size*i;
+    line_length[i]=0;
+    for (int j = begin; j<begin+text_line_size; j++)
+      if (Txt_timer[i] != -4)//Not sure maybe ==? 
+        Txt_timer[i]=0;
+  }
+}
+int push_text(int preffered_lane, String txt,char* source,int buffer_offset,int direction)
+{//!!!this can be simplified we split speed read off at the bottom
+  int buffer_shift=0;
+  int lane_exit=text_line_size;
+  int memoffset=0;
+  int pushtimer=setting_text_speed;
+  bool firstline=true;
+  if (setting_speed_read==true)
+    lane_exit=floor(speed_read_width); 
+ char next_char='/n';
+ if (menu!=0 && && menu!=5 source!="test")
+ push_timer=0
+ for (int i=preffered_lane; i<text_line_count-1; i++)
+  if (line_length[i]!=xmax)
+    for (int j=0; j<lane_exit-1; j++)
+      {
+        memcpy(next_char,*source+memoffset+buffer_offset,1);
+        memoffset+=direction;
+        if (setting_speed_read==true)
+        {
+          draw_text(i*setting_text_size,j*speed_read_width,next_char);
+          if (Txt_timer[i*lane_exit+j]==0)
+            Txt_timer[i*lane_exit+j]=current_milliseconds+push_timer+chartimerscaling*memoffset; 
+        }
+        else
+        {
+          text+=next_char;
+          Txt_timer[i*lane_exit+j]=current_milliseconds+push_timer+chartimerscaling*memoffset;    
+        }
+        textpix=pixelsize(text);
+        if (textpix>xmax)//really need the size of text in pixels include adafruit gfx or gu whatever.
+        {
+          int Yoffset=yoffset;
+          if (i>offset_start)
+          Yoffset=0;
+          draw_text(line_length[i],j*speed_read_width+Yoffset,text);//offset x needs to be 0 or textoffsetx depending on if your on line 1 or have swapped an availabl line
+          j=0;
+          line_length[i]=xmax;
+          i++;
+          memoffest-=direction;
+          firstline=false;
+        }
+        if (j=lane_exit-1 && textpix<xmax)//we need to add partial draw at end of loop if not in speedread and set line length
+        draw_text(line_length[i],j*speed_read_width+Yoffset,text);
+        line_length[i]=textpix;
+      }
+
+    }
+}
+
+void xoffset(* source, int offset,){
+  char cur="";
+        mem_copy(cur,*source,1);
+  return(textlengthx(cur))
+}
+
+/* To do:
+1:SET key for helper square setting to floor(xmax/speed_read_width)*text_line_count in setup
+after confirming looping messages work make selecting text size(in max size with example of current size) first in welcome logic!!!
+//i suggest a picture of the words text size at maximum text size as a background for that logic.
+
+2: when menu=0 for idk.5 seconds show menu key1
+when menu=max or 1 show menukey 2
+
+3: change bpm to 3 digits(lock 100s to 0,1,2 button1 changes between the 3 button2 increases in a loop)
+!!! add in control(digit select, loop up should be the labels.) screen when first entering menu
+
+4:add (volume bars if you draw instead of using leds,).
+
+5:if buffer_return==0 && time for bufferread-=1 buffer_return=buffer_read first
+ if returning to buffer_return(ie buferread=buffer_return) buffer_return=0;
+
+6:clean up push_text remove speed read logic
+
+7: get rid of errors 
+
+8:train on single person method */
+
+#include <math.h>//miscelnaeous
+String welcome_messages[12]={"press the up/down button to continue some buttons only work when released, please dont break them","welcome this device is intended to help you communicate with those that cant sign who use noise to share ideas",
+"The bar labled G is gain or how far the device detects noise, it manually tries to find a level where it is easy to detect human communication sounds."," If there is enviromental noises further/quieter you can adjust gain manually by pressing up button out of menus; the down button flips the volume/speech off and on for face to face if you can read lips.",
+"this disabless autottuning for five minutes and scrolls down and loops back up."," holding the button disables autotuning remember to turn all the way up or before walking around for all the info around you.","every menu but save menu uses up and down to change menu and left right to loop through settings. for save menu press middle to go in and out first then when in use up down and save with down",
+"pressing down turns off the text only use it this way if your facing someone in a single person conversation, It is a safety issue otherwise. holding the button will scroll back through ther buffer.","If something is important use save mode as you go use practice mode and tips to learn.","You can edit the ini file labled settings on a computer for faster/hidden system settings","Buffer full? save what you need to sd, then flip device on and off to speed it back up."};
+String tips_[25]{"Creator here, first off what is sound, sound is vibrations in any materials in most cases air.","humans have thin film in their ear that catches these called a hearing drum. they pick up around 350-40000 vibrations per second","people push air through (vocal) chords in the throat and out there mouth where tounge lips and jaw determine sound",
+"if you imagine a bunch of waves we call the height of the sound wave volume and the distance between waves pitch. how both change over time is called timber","there is a lot of info outside your vision,be aware of or save for a tympanoplasty or a cohclear implant. your ears can do this, check with your doctor.",
+"You must push air through your throat out your mouth to make noise. when you move your tounge or lips if speaking try to match the other speakers volume. if you initiate guess based on distance and adjust.","use a phone or pen and paper until you use practice mode.one finger lifted indicated you need time before you listen.",
+"ch sh and th you only push air through the last 9/10ths of the first letter and hold the second letter longer.", "sh is slightly further from the teeth than s ch starts in the mix of cand h, same with th with t and h","OO makes the U sound but without the start likke you(yU) but without y",
+"A,E,I,U and Y all have 2 sounds,and O has three(if you count oo) that the spelling can make watch top line A is one sound and a is another in it, in the lower line capital letters are just to start an idea."
+"To learn what sounds the vowels make 97% of the time use this simple rule if there are two vowles the first ussually becomes capitol sound and the second makes no sound. for the rest its just being told how to say it"
+"The top line is the sounds that make the word the bottom is the spelling they dont always match how you expect.","This is because when something is discovered the culture who discovers/makes it chooses spelling in english vowle sounds shift and rules change about 3% of the time."
+"If people make fun of your voice try lowering the back of your tounge to the middle and having your throat halfway tightened while speaking. You can also ask hey do i sound like a stereotypical deaf person","Ask where closer bathrooms  are, how to do things easeir or more effeciently if they seem hard. and what you can stop thats dangerous and to warn you of danger. IF NO ONE AROUND YOU CAN HEAR LOOK FOR YOUR COMMUNITY DIRECTOR THEY PROBABLY CAN.",
+"with this device you can learn to whistle or snap, to whistle you make a small circle with your lips blow as much air as you can and slowly apply less and less while watching for O or E you can expand contract the circle/raise lower tounge/tighten loosen throat to change pitch , ask someone who can hear to teach you about snapping."
+"Learn crosswalk safety, pitch raises as something big or fast approaches, if you see a lot of a single letter that is a car horn get out of the way fast!!!",
+" learn about smoke alarms and carbon monoxide alarms. Alarm clocks can also vibrate something you wear to bed. someone might have to make that.","V,Z,E,R can be dangrous to touch, ask someone who can hear. S outside can be a venomous snakes look on ground and tree branches before approaching,p,b,ts,t are tapping from most deformation to least of the two objects", 
+"V is ussually medium frequncy(for sound for a motor fast) motors or rotors spinning fast enough to injure please note cars make v and rs while running the motor is hidden this is normal, z indicates high voktage electricity, E can be a alarm or high frequency like electricity, S is a liquid or gas escaping from high pressure to low. r is a lower frequency motor or growling animal ussually.","in english oo makes the end of U name, or hard sound. A E I O U Y and C can make multiple noises."
+"M ussusally indicates a low medium to medium frequency this is the hum of certain electronics as long as you dont stick your hand in moving parts or wiring","If your having trouble identifying a sound someone with hearing will have there whole lifes experience with sound just ask hey whats that sound?"
+"Use practice mode, and the pronounciation lines to learn how to say new words computers and phones also have this and the opposite of this so you can type a new word into a phhone use text to speech and see pronoounciation in your glasses.","ch,th,sh you only push air the last 9/10ths of the first letter, with sh the air pressure in you mouth will feel different when you do it.",
+"sadly your communication has been too slow and not worked outside veiw until now. This lead to sheltering you most likely you need others until you learn safety.","if your only disability is being deaf with the teensy version of this, you now have enough communication for saftey, that was your disability. you will make 1.5-3X dissability with a job but you will lose disability.",
+"I dont know what happens if you start a job and it dosent work out if that means reapplying which is months without money, so communicate with your disablity case woker to see.","the government takes 10-20% of what people make at jobs and spend to pay for roads, hospitals, schools and the disability money you get, i dont want to force you to lose it im just trying to tell you the options are open now.",
+"Use this device to explore music and dancing focus on pitch and the b,p,t,and ts that is the drum the circle is timing, switch between the drums and the persons up and downs jaw ""four, for sound the same as dose two, too and to, they're there, and their,","thats all for now thanks for the support i hope your life improves forever in the direction you want, best wishes. :)"};
+dbl frequecny[12]={110,116.54,123.47,130.81,138.59,146.83,155.56,164.81,174.61,185,196,207.65};
+string freqeuncyname[12]{"a","*#","b","*#","c","d","*#","E","*#","F","g","*#"};
+//unrelated but lisps from broken teeth can be fixed by teaching to use the horizantal flat at the top of the mouth instead of teeth
+//stutters are either a loop in nuerons or chemical imbalance to fix the first leverage synaptic pruning after t push your tounge back to the back of your teeth this will eventually replace the stutter
+//then work on replacing that with middle of mouth for next sound, i assume a slight muscle supressant will help the latter if it counteracts the neurotransmitters i dont know how to target speech center specifically though
+//looking at you to figure that one out world ^ 5374 /v\0043
+
+cpp#include <SPI.h>
+#include <Adafruit_GFX.h>
+Adafruit_SSD1306 display(128, 96, wire_data, -1);
+bool eyeleft = true;//we flip between left and right each pass
+int forceset = 10;//forces the left leds to be full and right to be set to 1.
+EXTMEM char bigger_Buffer[1024 * 1024 * 2];//aster finishing this buffer can be the size of the whole rest of memory, sd can be for voice profiles and saving
+int buffer_read_offset = 0;
+int xmax = 128;//screen info
+int ymax = 96;
+int wide_ratio=10;//determine the widest char in default font. figure out ratio of size to width
+int speed_read_width=xmax/wide_ratio;
+int last_milliseconds=0;
+int current_milliseconds=0;
+//menus and settings
+int menu = 0;              //where in the menu you are 0 is no menu
+int setting_draw = 0;
+int setting = 0;       //setting of the option you are on
+int setting_flip = 0;  //whether lights are flipped(people born and who have lost hearing will not need)
+bool setting_speed_read=false;// 
+String flip_options[2] = {"Normal", "Backwards"};
+int setting_fade_speed = 250;
+int fade_speed_options[5] = {175, 200, 250, 300, 500};
+float wipe_up = .34 * 8;
+float wipe_up_speeds[5]{ 1, .5, .34, .25, .2 };//these are guesses with a high framemrate (limit screen to 120hz fastest human eye can go, any faster burns battery faster)  you may need to divide by 4
+int setting_text_size = 8;
+int text_size_options[6] = {8, 12, 18, 20, 22, 24};
+int key_size[10] = {2,2,6,5,2,370,1,29,2,2};  //number of options per menu setting loops 0-this-1 per menu
+int yoffset = 0;//how far lines are shifted up down
+int offset_start = 0;//lines above this number are shifted
+int draw_setting=0;//whether the text. volumes are displayed
+//button logic
+bool button1Last = false;  //change to true for normally closed buttons to avoid weirdnees at start
+bool buttonUpLast = false;
+bool buttonDownLast = false;
+bool buttonDrawLast = false;
+//character buffer
+int text_max_width = floor(xmax / 4) + 5;//128/4=32+5=37
+int text_line_size = text_max_width;
+int text_line_count = floor((ymax - 10) / 8);//10
+int setting_helper_square=(text_max_width*.5)+(text_max_width*text_line_count*.5);
+int maxslots = (text_max_width)*text_line_count;//37*10=370
+int Txt_timer[370];//timer per letter to fade
+int line_length[10];//how far on the x we are per line 
+char replace_text[370];//buffer for line by line replacement
+int empty_counter=0;//counts a line until timer is 0 to see if a line is empty
+//pin decleration digitital
+int binarypins[4] = { 3, 4, 5, 6 };  //this is the 16 channel multiplexer
+int binarypinsB[2] = { 7, 8 };       //this is the 8 channel multiplexer but we only use channel last 2 bits are ran to ground
+int enableA = 9;                     //enable for 16 channel multiplexer
+int enableB = 10;                    //enable for 8 channel multiplexer
+int buttonuppin = 14;                //pinfor menu up (wire button positive to 3v neg to pin)
+int button1pin = 15;                 //pin for menu select
+int buttondownpin = 16;              //pin for menu down
+int gainpin = 13;                    //pin to control micrphone gain
+//pwm
+int pwm = 11;  //must be pwm pin
+//analog
+int photopin = 12;  //must be analog pin  pin count 1 analog 1 pwm 12 digital.
+//microphone vairables
+int channel_one;           //this is ouput channel for left microphone
+int channel_two;           //this is the output channel for right microphone
+int leftLast = 0;          //volume 0-10 of left ear last step
+int rightLast = 0;         //volume 0-10 of right ear last step
+int analog_datamax = 255;  //this may be higher im trying to get microphone output max,
+//microphone gain variables
+int gainc = 9;  //gain level 1 is least sound 9 is loudest volume
+int auto_gain_timer = 0;
+int gainTimer = 0;        //timer to increase gain
+int gainTimerMax = 300;   //limit to increase gain
+int drainTimer = 0;       //timer to drain gain
+int drainTimerMax = 30;   //limit to drain gain
+float levelmodifier = 1;  //all volume inputs are timesed by this
+//below are complete geusses. as i have not yet soldered.
+//self dimming brightening variables.
+int resistance_max = 250;  //maximum of your photorsistor, put one to 3v other to an input pin, find highest number you can find in shade and light
+int resistance_min = 130;  //minimum of your photoresistor same setup
+int pwmMin = 180;          //hookup pwm to an encoder and debug log and drive a blue led get as dim as you are comfortable seeing on.
+int photoflip = 0;
+//unorganized variables
+bool selected=false;
+int tips_display=false;
+int tip_offset=0;
+int bpm_hardset[7]{60,80,100,110,120,140,160,220};
+int lastbpmdivisor=0;
+int innerdir=1;
+int bpmdivisor=0;
+int setting_bpm=120;//beats per minute (note beat is full circle)
+int bpmtimer=10000/7200;//10000/60*120
+int testtimer=0;
+int textoffsetx;
+int unused_line_spaces=0;//add this at the end of lines to jump to next instead of complicated math duh
+const int chipSelect = 4; // Typical CS pin for SD modules
+const char *iniFile = "settings.ini";
+int nextpush=0;
+int offset_continue=0;
+int textlength=0;//needs to be global
+int resetmessage=12;//already 12 this is welcome_message logic
+bool needsave=false;
+int gain_set_simer=30000;
+int chartimerscaling=0;
+settings.ini;
+
+void setup() {
+  memset(bigger_Buffer,'\0',1024 * 1024 *2);
+  memset(Txt_timer,0,maxslots);
+  memset(line_length,0,text_line_count);
+  resistance_min = 130;
+  resistance_max = 250;
+   // Initialize SD Card
+  if (!SD.begin(chipSelect)) {
+    Warning_timer=2000;
+    Warning_txt="No SD or SD card slot detected settings will not be saved. To see welcome messages see the code. You will not be able to save settings between on and off please attach a sd card or fix wiring, you can also manually edit the code settings and upload that.";
+  }
+  else
+    IniFile ini(settings);
+  if (!ini.open() && SD.exists(chipSelect)) {//look up what exsits needs to be?
+    Warning timer=2000;
+    Warning_text="Could not find settings do not delete settings.ini or the welcome messages appears every off/on.";
+    resetmessage = 0;//Delete this if you dont have an sd card!
+  }
+  else{
+    system_load();
+    If (system_new=="true"){
+    resetmessage=0; 
+  ini_puts("System_new",setting,"false"); 
+  }
+  Serial.begin(9600);
+  pinMode(1, INPUT);  //two microphones with digital and analog out
+  pinMode(2, INPUT);  //i assume digital is high after a certain point
+  pinMode(10, INPUT);
+  pinMode(pwm, OUTPUT);
+  for (int i = 0; i < 3; i++)
+    pinMode(binarypins[i], OUTPUT);  //trying to set all the pins to control binary of multiplexers to write mode.
+  for (int i = 0; i < 1; i++)
+    pinMode(binarypinsB[i], OUTPUT);
+  menu = 0;
+  pinMode(enableA, OUTPUT);
+  pinMode(enableB, OUTPUT);
+  photoflip = resistance_min + (resistance_max - resistance_min) / 2;
+}
+void loop() {  //settings is what you are controlling with the rotarty encoder like a 2000s era 3d printer.
+  current_milliseconds = millis();
+  if (menu==3)
+   testtime=current_milliseconds%(setting_text_fade_speed+120);
+  bpmdivisor=current_milliseconds%(bpmtimer*.25) 
+  If (Warning_timer!=0){
+    text_large(0, warning_message);
+    If (current_milliseconds>warning_timer)
+    Warning_timer=0; 
+  }
+    if (bpmdivisor<lasbpmdivisor){
+      innerradius+=innerdir; 
+      if (innerradius==0 or innerradius==4) 
+        innerdir=-innerdir;
+      } 
+  bpmdivisorlast=bpmdivisor;
+  if (auto_gain_timer<current_milliseconds && auto_gain_timer !=0)
+    auto_gain_timer=0;
+  draw_circle(64,6,4,0); //bpm outer edge
+  draw_circle(64,6,innerradius,1);//bpm inner circle
+  if (auto_gain_timer!=-4)//if timer active
+    Draw_text(0,4,"G");//auto is off 
+  else//
+    Draw_text(0,0,"GA");//indicate in auto mode
+  //draw volumes here here if you wanna undo all my led stuff :(
+  //x starts at 9 and goes to .5*(xmax-18)+9
+  draw_rectangle(9,0,54,5,false);//draw gain outer bar
+  draw_rectangle(1,1,5*gainc,4,true);//draw gain inner bar
+  draw_line(58,2,hmax,2);//line for pitch number line
+  draw_circle(58+hmax*.5,2,3,1);//we are here
+  bool buttonup = digitalRead(buttonuppin);
+  bool button1 = digitalRead(button1pin);
+  bool buttondown = digitalRead(buttondownpin);
+  bool button2 = digitalRead(button2pin);
+  if (button2==true && button2last==false)
+  {
+    draw_setting++;
+    if (draw_setting==4)
+      draw_setting=0;
+  }
+  if (buttonup == true && buttonUpLast == false){
+    if (resetmessage<14){
+      resetmessage++; 
+    if (resetmessage>10)
+      menu=resetmessage-10;
+    if (resetmessage<10)
+    push_message(0,startingmessages[resetmessage],0);    
+    }
+    else{
+    menu++;
+    if (menu > 11){//adding one more menu for plain english signs for mutes. 
+      menu = 0; 
+    needsave=true;
+    }
+    else
+    setting_find();
+    setting_screen_wipe();
+  }}
+  if (buttondown==true && buttonDownLast==false)
+  {
+  if (resetmessage<16){
+    resetmessage++; 
+  if (resetmessage>12)
+    menu=resetmessage-12;
+  else
+  push_message(0,startingmessages[resetmessage],0);
+  }
+  else{
+    menu -= 1;
+    if (menu < 0)
+      menu = 10;
+    if (menu!=0)
+      setting_find();
+      setting_screen_wipe();
+    }
+  if(menu==0) 
+    needsave=true;
+  }
+  if (button1last == true){
+    if button1 == false) {
+      if (menu == 0) {
+        gainc -= 1;
+        if (press1timer<500)
+          auto_gain_timer=current_milliseconds+auto_gain_timer;
+        else
+        {
+          if (auto_gain_timer!=-4)
+            auto_gain_timer=-4;
+          else
+            auto_gain_timer=0;
+        }
+        if (gainc < 1)
+          gainc = 9;
+      }
+    }
+    press_1_timer=0;
+    setting++;
+    if (setting > key_size[setting]) {
+      setting=0;
+    }
+    else
+      press_1_timer+=current_milliseconds;
+  }
+  if (!button2 && button2last && press2timer<500)
+    cylce draw_setting++; 
+  if(press2timer>1500 && button2&& frametimer%5==0 && buffer_offset>0)
+  { 
+  if (buffer_return==0)
+    buffer_return=buffer_offset;
+  buffer_offset-=1; 
+  }
+  else
+    if (press2timer>1000 && buttondown && frametimer%10==0 && buffer_offeset>0) 
+      buffer_offset-=1;
+    if (button2)
+      press2timer+=current_milliseconds;
+    else
+      press2timer=0;
+  if (menu != 0)
+    push_text(1, "Setting's Menu:"+ menu);
+  if (setting_flip == 2) {
+    menu = 1;
+  }
+  if (button1==true && button1Last==false)
+  {
+    setting++
+    if (setting>=settingkey_menu)
+    setting=0;
+  }
+    if (button1==true && button1Last==false)
+  {
+    setting++
+    if (setting>=settingkey[menu])
+    setting=0;
+  }
+      if (button2==true && button2Last==false)
+  {
+    if menu!=0
+    {
+    setting-=1;
+    if (setting<0)
+    setting=settingkey[menu]-1;
+    }
+    else
+
+  }
+    if (button2){
+      if (!button2last)
+      button2timer=current_milliseconds+250;
+      if (buffer_rewound==false)
+      {
+      gobackdiv=current_milliseconds%40//set 40 to a setting, 
+    if (currrent_millisecond>button2timer && gobackdiv<gobackdivlast){
+      If (buffer_offset>1)
+      buffer_offset-=1;
+    }
+    gobackdivlast=gobackdiv;
+    }
+    else{
+      buffer_rewound=buffer_top;//buffer top nee  {
+      gobackdiv=current_milliseconds%40//set 40 to a setting, 
+    if (currrent_millisecond>button2timer && gobackdiv<gobackdivlast){
+      If (buffer_offset>1)
+      buffer_offset-=1;
+    }
+    gobackdivlast=gobackdiv;
+    }
+    else{
+      buffer_rewound=buffer_top;//buffer top needs to just be calculated to be same as time buffer offset
+      buffer_rewound=false;
+    }
+    if (!button2 && button2last && current_millisecond>button2timer)
+      buffer_rewound=true;
+    }
+  if (menu == 1){
+    push_text(2, "press to change selection scroll to continue"+'\0'+"The leds are pointing left."+'\0'+"Does this feel normal or backwards?");
+    push_text(4, flip_options[select]);
+    if (button1 == true && button1Last == false)
+      setting_flip=!setting_flip;
+    if (button2 == true && button2Last == false)
+      setting_flip=!setting_flip;
+  }
+  if (menu == 2)  //word size
+  {
+    push_text(2, "press button to change text size"+'\0'+"text size:" + text_size_options[setting]);
+    setting_text_size=text_size_options[setting];
+  }
+  if (menu == 3)  // how fast text and phoneme representationS fade.
+  {
+    setting_text_fade_speed=fade_speed_options[setting];
+    if (testtimer<setting_text_fade_speed)
+    push_text(2, "N:test"+'\n'+"SR:test");
+    else
+    if (testimer<setting_text_fade_speed+chartimerscaling)
+      push_text(2,"N: est",+'\n',+"SR:est");//other backslash my keyboard dosent have so i have to copy paste it over and over so annoying
+    else
+    if (testimer<setting_text_fade_speed+chartimerscaling*2)
+      push_text(2,"N:  st",+'\n',+"SR:st");
+    else
+    if (testimer<setting_text_fade_speed+chartimerscaling*3){
+      push_text(2,"N:   t",+'\n',+"SR:t");
+    }  
+    push_text("note normal dose not shake i cant display both at the same time"+'\n'+"word fade speed:" + fade_speed_options[setting] + "ms.");
+    chartimerscaling=+(15+15*setting_fade_speed/500);
+  }
+  if (menu ==4)
+  {
+    push_text(2,"to speed read (SR) read until the text moves then focus on the spot of the last letter"+"\n"+"if you read past your helper rectangle/square you can simply jump back to it as well");
+    push_text(4,"speed read is set to: " +setting_speed_read);
+    if (button1 == true && button1Last == false)
+      setting_speed_read=!setting_speed_read;
+    if (button2 == true && button2Last == false)
+      setting_speed_read=!setting_speed_read;
+  }
+  if (menu ==5)
+  {
+    if message_timer=0;{//set reset timer to plus 1 and repeat this proccess if text dosent fit screen
+      push_text(2, "read the following text until it blinks center the square on the last letter where you stop. this is the creator of this device. I hope this device teaches you to communicate better. There is a lot of info outside your vision,if you can get a job either way be aware of or save for a tympanoplasty or a cohclear implant. your ears can do this, check with your doctor.");
+      reset_timer=current_milliseconds+setting_fade_speed+100;
+    }
+    if (current_milliseconds>resettimer &&resettimer!=0)
+      resettimer=0;//process ends here.//!!!changing to delta time in milliseconds
+    rec_x=setting_helper_square-(floor(setting_helper_square/speed_read_width)*speed_read_width)*speed_read_width;
+    rec_y=floor(setting_helper_square/speed_read_width)*setting_text_size;
+    draw_rectangle(rec_x-1,rec_y-1,rec_x+speed_read_width+1,rec_y+setting_text_size+1)
+  }
+  if (menu==6)
+  {
+      if(if button1last&& !button1 && presstimerselect<500){
+        bpm_timer+=10000/300; 
+        setting_bpm+=5;
+    }
+    if (button1 && presstimerselect>999 &&frametimer%10==0)
+      for(int i=1; i<6; i++){
+      if (bpm_hardset[i]>setting_bpm){
+        bpmtimer=10000/bpm_hardset[i]*60;i=6;
+        setting_bpm=bpm_hardset[i];
+        }
+      }
+      else 
+        if (button1 && presstimerselect>499 &&frametimer%10==0){
+          bpm_timer+=1000/600;
+          setting_bpm+=10;
+        }
+          if (setting_bpm>220)
+          {
+            setting_bpm=60;
+            bpmtimer=10000/7500;
+          }
+    }
+//        Solve half circle  for only facing the camera side for computing time saving.Use for every line in one direction of the tongue half circle between points for one side on the other facing lines use  the flat plain tongue.Fill in gaps of grids with triangle draws.Add two triangles per square clockwise / counterclockwise matters and changes per coding language to account for occlusion.
+//
+//        init create()
+//    {
+//        Maxdistance = ? ;// tune with slider bar
+//        int Red.x = Orange.x;
+//        int Red.y = Green.y;
+//        int Min_dist = abs(Green.x - Red.x);
+//        int total_length_current = 0;
+//        For(i = 0: i < ? : i++);//For each point on line 1 except last
+//        Start_length += distance_find(point[i].x, point[i + 1].x, point[i].y, point[i + 1].y)
+//    }
+
+    speed_read_mode_save=setting_speed_read;//move to key change
+    setting_speed_read==true;
+    if (key_1 && !key1last){      
+      if (!save_start_selected){
+        rewindspot-=1;
+        if rewind_spot<0{
+          rewind_spot-=speed_read_width*max-lines;
+          buffer_read-=speed_read_width*max_lines;
+        }
+      }
+      else
+      {
+        //loop through save inis and find new number save text as new ini
+      }
+    }
+    rec_x=rewind_spot-(floor(rewind_spot/speed_read_width)*speed_read_width)*speed_read_width;
+    rec_y=floor(rewind_spot/speed_read_width)*setting_text_size;
+    draw_rectangle(rec_x-1,rec_y-1,rec_x+speed_read_width+1,rec_y+setting_text_size+1)
+  
+//    init step()
+//    {
+//        total_length_current = 0;
+//        If(tongue_total_length_current == 0)
+//            Tongue_travel = 0;
+//        Else
+//            Tongue_travel = current_length\total_length_current;
+//        Tounge_taper == tounge_travel * (max_dist - min_dist) + mindist;
+//        Squish_factor == 1 - (total_length_current / total_length_start))/// half of this for 3d applied to each other dimension///
+//        Length = (1 - tongue_travel) * tongue_taper * (1 - squishfactor);
+//            Current_length / total_length_current = percentage_up_tongue;
+//            max_dist - min_dist) + mindist = taper of tongue;
+//            1 - (total_length_current / total_length_start)) = stretch of tongue in opposite dimension// half of this for 3d applied to each other dimension
+//            For(j = 0: j < ? : j++)//for each line on tongue plain in one direction
+//(i=0: i<?: i++);//For each point on line 1 except last
+//Start_length+=distance_find (point[i].x,point[i+1].x,point[i].y,point[i+1].y)
+//}
+
+//init step()
+//{
+//total_length_current=0;
+//If (tongue_total_length_current==0)
+//Tongue_travel=0;
+//Else
+//Tongue_travel=current_length\total_length_current;  
+//Tounge_taper== tounge_travel*(max_dist-min_dist)+mindist;
+//Squish_factor==1-(total_length_current/total_length_start))/// half of this for 3d applied to each other dimension///
+//Length = (1-tongue_travel)*tongue_taper*(1-squishfactor)
+//Current_length/total_length_current= percentage up tongue
+//max_dist-min_dist)+mindist= taper of tongue 
+//1-(total_length_current/total_length_start))= stretch of tongue in opposite dimension// half of this for 3d applied to each other dimension
+//For (j=0: j<?: j++)//for each line on tongue plain in one direction
+//{
+//For (i=0: i<?: i++)//For each point on line 1 except last
+//Current length+= distance_find(line[i].x,line[i+1],line[i].y,line[i+1].y);
+//Ratex=x2-x1;
+//Ratey=y2-y1;
+//tempvar=Ratex;
+//ratex=Ratey;
+//ratey=tempvar; functionally equivalent but confusing
+//Ratex=-Ratex;
+//Ratey=Ratey;/// have not compiled may need to change flip axis as im dyslexic and didn’t feel like figuring it out in my head///
+//drawpointx=point.x+Ratex*length;
+//drawpointy=point.y+ratey*length;
+//}
+//}
+//}
+///we are using the between of two points of x and y as a 90degree angle to use Pythagoras to find distance of diagonals in 2d///
+
+//def distance find(int x1,int x2,int y1,int y2)
+//If (x1-x2!=0 &&  y1-y-2!=0)//if xdif or ydif is 0 we save clock cycles by knowing its the other
+//return (sqrt((x1-x2)²+(y1-y2)²));//a²+ɓ²=c^2 == a+b+error error=x^2*10(10 is scaling or sliding factor)
+//Else
+//{
+//If (x1-x2==0)
+//return(abs(y1-y2));
+//Else
+         //return(abs(x1-x2));
+//}
+
+//calulate square root by hand once and you will see why this is fast keep in mind each new math step= 1 loop of cpu arithmatic circuit
+// and divide is insanely slow
+    //!!!unrelated and another project but with the correct tuning and a feed forward or cocurrent nueral net and the allophone
+    //we could train to position joints in this, and by drawing one tounge based on mic and one based on a sysnthesiszed voice and
+    //as a secondary input you could draw two tongues and then using google translate you could auto detect you say in second language
+    //red toungue where your tongue is estimated(mic middle position if unkown) and timeline of the translation that
+    //is green and only moves when your close enough to the right position, effectivley teaching you how to speak another language.
+    //this wouldnt need a lot of the stuff like bpm and stuff but worth looking into
+    //!!! try to find out if obscene words in the native speakers language are used in other language and warn to prevent confusion 
+    //warn in advanced if so to prevent fighting over miscommunication.
+    
+    display_text(ymax-textsize*scale,0,"button to scroll turn to exit");
+    //PLAY VIDEO OF SOUND LABLED SETTING
+  } 
+  if (menu == 9)  //this reasks you to change the light settings
+  {
+    push_text(2, "press to change selection scroll to continue");
+    push_text(3, "press button to reset device");
+    if (button1 == true && button1Last == false)
+      setting_flip = 2;
+  }
+  if (menu==10)//save mode WORK IN PROGRESS
+  {
+
+    
+  }
+  button1Last = button1;  //save last state of buttons
+  button2last = button2;
+  buttonUpLast = buttonup;//edit my codeagain and ill ip route you
+  buttonDownLast = buttondown;//show up at your house
+  if (setting_flip == 1) {
+    channel_one = floor(analogRead(15) / analog_datamax * 10 * levelmodifier);
+    channel_two = floor(analogRead(14) / analog_datamax * 10 * levelmodifier);
+  } else {
+    channel_one = floor(analogRead(14) / analog_datamax * 10 * levelmodifier);
+    channel_two = floor(analogRead(15) / analog_datamax * 10 * levelmodifier);
+  }
+  //eye drawing
+  if (draw_setting<2)
+  {
+    if (eyeleft == true)  //if drawing left eye
+    {
+      if (auto_gain_timer == 0)
+        gainlevel(channel_one, leftLast);  //adjust gain
+      leftLast = channel_one;              //save last as current
+      digitalWrite(enableA, HIGH);         //enable the correct pins
+      digitalWrite(enableB, LOW);          //if testing
+      if (setting_flip == 2)               //if showing default left pointing
+      channel_one = forceset;
+      for (int i = 3; i > 1; i -= 1)
+      BitToPinCalc(channel_one, i);
+    }
+    if (eyeleft == false) {
+      int j = 1;
+      if (auto_gain_timer == 0)
+      gainlevel(channel_two, rightLast);  //adjust the gain
+      rightLast = channel_two;              //below is hard to understand bassically the next line covers the far left leds on the 16 of the right eye
+      if (channel_two > 4)                  //if wired 1 to 11 on 16 channel mutliplexer change to <7
+      {
+        digitalWrite(enableA, HIGH);  //still on 16 channel multiplexer 10 is 10 9 is 11 etc
+        digitalWrite(enableB, LOW);
+        j += 2;  //indicate we need to do 4 passes for 16 channels not 2 for 4(remember computers count 0)
+        //below is 9 is where the channels on the 16 start at for right eye 6 minus the channel (because its 10 is 10 9 is 11 etc) minus whats on the other multiplexer
+        channel_two = 9 + (6 - (channel_two - 4));  //also comment this line out
+        }else
+        {                                        //these are the pins on the8 channel no flipping or adding needed
+          //if 1-6 is on 16 channel multiplexer you must uncumment out below line
+          channel_two-=6;
+          digitalWrite(enableA, LOW);  //on the 8 channel multiplexer
+          digitalWrite(enableB, HIGH);
+          channel_two = 4 - channel_two;  //this is if the second multiplexxer pins are flipped as well
+        }
+        if (setting_flip == 2)
+        channel_two = 9 - forceset;
+      for (int i = j; i >= 1; i -= 1)
+        BitToPinCalc(channel_two, i);
+    }
+  }
+
+  //add tts and phonetics detection to bigger buffer here.
+  int push_text(1,biggerBuffer,buffer_offset,1);
+  empty_counter = 0;           //determines if whole line is blank
+  for (int i=0; i<maxslots-1; i++)  //loop through all lists of characters
+  {                         
+    if (Txt_timer[i] > 0)  //current_milisecond timer if above any character timers
+    if (Txt_timer[i] <= current_milliseconds) {
+      if menu=0;//the way test is done now i dont think i need a buffer for it, maybe i do maybe i dont, i wont make the tree for now
+      //if you wanna fix it use memcopy and copy "text" to a buffer? then whatever counter in the menu is the offset
+      textoffsetx+=xoffset(*biggerbuffer+buffer_offset+i);
+      Txt_timer[i] = 0;
+        if (Txt_timer[i] == 0)
+        {
+        offset_current=i;
+          empty_counter+=1;
+      if (Txt_timer[i] == -4)  //if at the end of the used text for that line
+      {
+        if (empty_counter == i - floor(i/text_max_width) * text_max_width)  //If used characters are all blank
+        {
+          if (setting_speed_read==false)
+          {
+            offset_start = i;          //mark highest that needs scrolled
+            yoffset = current_milliseconds-last_milliseconds/wipe_up*setting_text_size;        //begin moving under them up
+          }
+        }
+        i = (text_max_width + 1)*text_line_size;//jump to  next line/end array
+        empty_counter = 0;
+      }
+      if (Txt_timer[i]==0 && setting_speed_read==true) 
+        buffer_offset++;
+      }
+    }
+    if (yoffset!=0)//if text is moving
+    {
+      int deltatimedif = current_milliseconds - last_milliseconds;//add time to all timers to offset time off
+      for (int i = 0; i < maxslots - 1; i++) {
+      if (Txt_timer[i] > 0)//if not unset
+        Txt_timer[i] += deltatimedif;//add the time between last step
+      if (Txt_timer[i]==-4)//if end of text for screen line
+        i = (floor(i / text_max_width) + 1) * text_max_width;//jump to next line//!!!This can be frontloaded by finding how many have -4 per row in screen size and adding that
+    }
+  if (yoffset>=setting_text_size)
+  {
+    yoffset=0;
+    for(i=text_max_width*offset_start; i<maxslots-text_max_width-1; i++){
+      Txt_timer[i]=Txt_timer[i+text_max_width];
+      textoffsetx=0;
+    }
+    line_length[text_line_count-1]=0;
+    buffer_offset+=empty_counter; 
+  }
+  int photoinput = analogRead(photopin);//brightness adjustment
+  if (photoinput < photoflip)//if low resistance, bright (i know they make device you have to flip to work how you think it does)
+    analogWrite(pwm, 255 - (photoinput);
